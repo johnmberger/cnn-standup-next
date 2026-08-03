@@ -15,7 +15,8 @@ export default function CNNHeader({ showDate = true, className = '' }: CNNHeader
             alt="CNN Logo"
             width={120}
             height={48}
-            className="h-12 w-auto"
+            className="h-12"
+            style={{ width: 'auto' }}
             priority
           />
           <div className="text-sm font-medium tracking-wide">
