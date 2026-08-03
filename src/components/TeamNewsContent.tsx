@@ -17,15 +17,50 @@ const WEATHER_CELL = `px-4 py-4 ${GRID_CELL_BORDER}`;
 const WEATHER_SKELETON_CELL = `h-36 bg-gray-100 animate-pulse border-r border-b border-gray-200`;
 
 function formatDaysUntil(daysUntil: number): string {
-  if (daysUntil === 0) {
-    return 'today';
-  }
-
   if (daysUntil === 1) {
-    return 'tomorrow';
+    return 'Tomorrow';
   }
 
-  return `in ${daysUntil} days`;
+  return `In ${daysUntil} days`;
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-2.5 shrink-0"
+    >
+      <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" />
+      <path d="M5 2v3M11 2v3M2 7h12" />
+    </svg>
+  );
+}
+
+function HighlightTag({
+  children,
+  variant = 'emphasis',
+}: {
+  children: React.ReactNode;
+  variant?: 'emphasis' | 'muted';
+}) {
+  const styles =
+    variant === 'emphasis'
+      ? 'bg-amber-100 text-amber-900'
+      : 'border border-gray-300 text-gray-500';
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 mt-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${styles}`}
+    >
+      {children}
+    </span>
+  );
 }
 
 function SectionBadge({
@@ -121,9 +156,7 @@ export function FieldConditionsGrid({
               </p>
             )}
             {summary.bestWeatherCity === location.city && (
-              <span className="inline-flex items-center mt-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
-                ★ Best weather today
-              </span>
+              <HighlightTag>★ Best weather today</HighlightTag>
             )}
           </div>
           );
@@ -176,9 +209,10 @@ export function TeamNewsBriefing({
                   {holiday.countryName}
                 </p>
                 <p className="text-3xl font-black text-black leading-none mt-4">{holiday.dateLabel}</p>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mt-2">
-                  {formatDaysUntil(holiday.daysUntil)}
-                </p>
+                <HighlightTag variant={holiday.daysUntil === 0 ? 'emphasis' : 'muted'}>
+                  <CalendarIcon />
+                  {holiday.daysUntil === 0 ? 'Holiday today' : formatDaysUntil(holiday.daysUntil)}
+                </HighlightTag>
                 <p className="text-sm font-medium text-gray-600 mt-3">{holiday.name}</p>
               </div>
             ))}

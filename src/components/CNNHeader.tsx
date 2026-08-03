@@ -13,10 +13,8 @@ export default function CNNHeader({ showDate = true, className = '' }: CNNHeader
           <Image
             src="/cnn-logo-red-large.jpg"
             alt="CNN Logo"
-            width={120}
+            width={85}
             height={48}
-            className="h-12"
-            style={{ width: 'auto' }}
             priority
           />
           <div className="text-sm font-medium tracking-wide">
