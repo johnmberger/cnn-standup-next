@@ -1,4 +1,5 @@
 import type { UpcomingHoliday } from '@/lib/weather';
+import { getDaysUntilCalendarDate } from '@/lib/calendarDate';
 
 type TeamHoliday = {
   date: Date;
@@ -107,30 +108,15 @@ function formatHolidayDate(date: Date): string {
   });
 }
 
-function normalizeDate(date: Date): Date {
-  const normalized = new Date(date);
-  normalized.setHours(0, 0, 0, 0);
-  return normalized;
-}
-
-function getDaysUntil(date: Date, fromDate = new Date()): number {
-  const from = normalizeDate(fromDate);
-  const holidayDate = normalizeDate(date);
-
-  return Math.round((holidayDate.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-}
-
 function mapHolidayPeriods(periods: HolidayPeriod[], fromDate: Date): UpcomingHoliday[] {
-  const from = normalizeDate(fromDate);
-
   return periods
-    .filter((period) => period.endDate >= from)
+    .filter((period) => getDaysUntilCalendarDate(period.endDate, fromDate) >= 0)
     .map((period) => ({
       countryCode: 'US',
       countryName: 'United States',
       name: period.name,
       dateLabel: formatHolidayDateRange(period.startDate, period.endDate),
-      daysUntil: getDaysUntil(period.startDate, from),
+      daysUntil: getDaysUntilCalendarDate(period.startDate, fromDate),
     }));
 }
 
