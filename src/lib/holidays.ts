@@ -116,7 +116,8 @@ function mapHolidayPeriods(periods: HolidayPeriod[], fromDate: Date): UpcomingHo
       countryName: 'United States',
       name: period.name,
       dateLabel: formatHolidayDateRange(period.startDate, period.endDate),
-      daysUntil: getDaysUntilCalendarDate(period.startDate, fromDate),
+      // Clamp so ongoing multi-day breaks (start in the past, end today/later) show as today.
+      daysUntil: Math.max(0, getDaysUntilCalendarDate(period.startDate, fromDate)),
     }));
 }
 

@@ -112,6 +112,24 @@ describe('getNextUsTeamHoliday', () => {
     expect(holiday?.name).not.toBe('Labor Day');
     expect(holiday?.daysUntil).toBeGreaterThan(0);
   });
+
+  it('never returns a negative daysUntil after a holiday ends', () => {
+    const afterLaborDay = new Date('2025-09-02T14:00:00.000Z');
+    const holiday = getNextUsTeamHoliday(afterLaborDay);
+
+    expect(holiday?.daysUntil).toBeGreaterThanOrEqual(0);
+  });
+
+  it('treats an ongoing multi-day break as today, not -1', () => {
+    // Thanksgiving Break 2025 is Nov 27–28. On Nov 28 morning ET the start is
+    // yesterday, but the break is still active — countdown should be 0.
+    const dayAfterThanksgiving = new Date('2025-11-28T14:00:00.000Z');
+    const holiday = getNextUsTeamHoliday(dayAfterThanksgiving);
+
+    expect(holiday).not.toBeNull();
+    expect(holiday?.name).toBe('Thanksgiving Break');
+    expect(holiday?.daysUntil).toBe(0);
+  });
 });
 
 describe('getWorkDays (unchanged holiday exclusion)', () => {
