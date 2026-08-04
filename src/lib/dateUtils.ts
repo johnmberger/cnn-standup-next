@@ -4,3 +4,14 @@ import { getThisWeekDates, getNextWeekDates } from './standup';
 
 export const getCurrentWeekDates = getThisWeekDates;
 export { getNextWeekDates };
+
+export {
+  EASTERN_TIME_ZONE,
+  getEasternCalendarDate,
+  parseDateOnly,
+  toCalendarDate,
+  calendarDaysBetween,
+  getDaysUntilDateOnly,
+  getDaysUntilCalendarDate,
+  type CalendarDate,
+} from './calendarDate';

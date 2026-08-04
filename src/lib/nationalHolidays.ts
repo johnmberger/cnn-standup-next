@@ -1,4 +1,5 @@
 import type { UpcomingHoliday } from '@/lib/weather';
+import { getDaysUntilDateOnly } from '@/lib/calendarDate';
 import { TEAM_LOCATIONS } from '@/lib/teamLocations';
 
 type NagerHoliday = {
@@ -38,17 +39,6 @@ function formatHolidayDate(dateString: string): string {
   });
 }
 
-function getDaysUntil(dateString: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [year, month, day] = dateString.split('-').map(Number);
-  const holidayDate = new Date(year, month - 1, day);
-  holidayDate.setHours(0, 0, 0, 0);
-
-  return Math.round((holidayDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-}
-
 async function fetchNextHoliday(country: InternationalCountry): Promise<UpcomingHoliday | null> {
   const response = await fetch(
     `https://date.nager.at/api/v3/NextPublicHolidays/${country.countryCode}`,
@@ -71,7 +61,7 @@ async function fetchNextHoliday(country: InternationalCountry): Promise<Upcoming
     countryName: country.countryName,
     name: nextHoliday.localName || nextHoliday.name,
     dateLabel: formatHolidayDate(nextHoliday.date),
-    daysUntil: getDaysUntil(nextHoliday.date),
+    daysUntil: getDaysUntilDateOnly(nextHoliday.date),
   };
 }
 
