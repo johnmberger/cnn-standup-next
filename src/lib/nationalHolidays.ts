@@ -6,26 +6,44 @@ export type NagerHoliday = {
   date: string;
   localName: string;
   name: string;
+  global?: boolean;
+  counties?: string[] | null;
 };
 
 type InternationalCountry = {
   countryCode: Exclude<(typeof TEAM_LOCATIONS)[number]['countryCode'], 'US'>;
   countryName: string;
+  /** ISO 3166-2 subdivision to scope provincial holidays (e.g. CA-BC for Vancouver). */
+  subdivisionCode?: string;
 };
 
+/** Team is in Vancouver — only national + BC holidays, not other provinces. */
+const CANADA_SUBDIVISION = 'CA-BC';
+
 function getInternationalTeamCountries(): InternationalCountry[] {
-  const countries = new Map<string, string>();
+  const countries = new Map<string, InternationalCountry>();
 
   for (const location of TEAM_LOCATIONS) {
-    if (location.countryCode !== 'US') {
-      countries.set(location.countryCode, location.countryName);
+    if (location.countryCode === 'US' || countries.has(location.countryCode)) {
+      continue;
     }
+
+    if (location.countryCode === 'CA') {
+      countries.set(location.countryCode, {
+        countryCode: 'CA',
+        countryName: 'British Columbia',
+        subdivisionCode: CANADA_SUBDIVISION,
+      });
+      continue;
+    }
+
+    countries.set(location.countryCode, {
+      countryCode: location.countryCode,
+      countryName: location.countryName,
+    });
   }
 
-  return [...countries.entries()].map(([countryCode, countryName]) => ({
-    countryCode: countryCode as InternationalCountry['countryCode'],
-    countryName,
-  }));
+  return [...countries.values()];
 }
 
 function formatHolidayDate(dateString: string): string {
@@ -40,15 +58,44 @@ function formatHolidayDate(dateString: string): string {
 }
 
 /**
+ * Keep national holidays plus holidays observed in the team's subdivision.
+ * Without a subdivision, all holidays for the country are kept.
+ */
+export function isHolidayRelevantToSubdivision(
+  holiday: NagerHoliday,
+  subdivisionCode?: string
+): boolean {
+  if (!subdivisionCode) {
+    return true;
+  }
+
+  if (holiday.global) {
+    return true;
+  }
+
+  return holiday.counties?.includes(subdivisionCode) ?? false;
+}
+
+export function filterHolidaysForSubdivision(
+  holidays: NagerHoliday[],
+  subdivisionCode?: string
+): NagerHoliday[] {
+  return holidays.filter((holiday) => isHolidayRelevantToSubdivision(holiday, subdivisionCode));
+}
+
+/**
  * Pick the soonest holiday that is today or in the future (Eastern calendar).
  * Skips stale entries that can linger at the front of a cached Nager response.
  */
 export function selectNextUpcomingHoliday(
   holidays: NagerHoliday[],
-  country: Pick<InternationalCountry, 'countryCode' | 'countryName'>,
+  country: Pick<InternationalCountry, 'countryCode' | 'countryName' | 'subdivisionCode'>,
   fromDate: Date = new Date()
 ): UpcomingHoliday | null {
-  const nextHoliday = holidays.find((holiday) => getDaysUntilDateOnly(holiday.date, fromDate) >= 0);
+  const relevantHolidays = filterHolidaysForSubdivision(holidays, country.subdivisionCode);
+  const nextHoliday = relevantHolidays.find(
+    (holiday) => getDaysUntilDateOnly(holiday.date, fromDate) >= 0
+  );
 
   if (!nextHoliday) {
     return null;
