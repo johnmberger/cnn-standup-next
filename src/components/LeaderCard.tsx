@@ -6,6 +6,7 @@ interface LeaderCardProps {
   statusText: string;
   borderColor?: string;
   title?: string;
+  loading?: boolean;
 }
 
 export default function LeaderCard({
@@ -15,7 +16,8 @@ export default function LeaderCard({
   statusType,
   statusText,
   borderColor = '#ee0000',
-  title
+  title,
+  loading = false
 }: LeaderCardProps) {
   return (
     <div className={statusType === 'live' ? 'border-b-2 border-gray-200 pb-6' : ''}>
@@ -38,7 +40,14 @@ export default function LeaderCard({
         </h2>
       </div>
       <div className="px-6 border-l-8" style={{ borderLeftColor: borderColor }}>
-        {leaderName ? (
+        {loading ? (
+          <div className="animate-pulse" role="status" aria-busy="true" aria-label="Loading standup leader">
+            {/* Row heights match the loaded text (text-5xl leading-tight = 60px, text-sm = 20px) to avoid layout shift */}
+            <div className="h-[60px] flex items-center"><div className="h-11 w-64 max-w-full bg-gray-200 rounded"></div></div>
+            <div className="h-5 mt-1 flex items-center"><div className="h-3.5 w-40 bg-gray-200 rounded"></div></div>
+            <div className="h-5 mt-2 flex items-center"><div className="h-3.5 w-56 max-w-full bg-gray-200 rounded"></div></div>
+          </div>
+        ) : leaderName ? (
           <>
             <p className="text-5xl font-bold text-black leading-tight">
               {leaderName}
@@ -53,13 +62,13 @@ export default function LeaderCard({
         ) : (
           <>
             <p className="text-5xl font-bold text-black leading-tight">
-              No standup this week
+              {`No standup ${statusType === 'live' ? 'this' : 'next'} week`}
             </p>
             <p className="text-sm text-gray-600 mt-1">
               {weekDates}
             </p>
             <p className="text-sm text-gray-600 mt-2">
-              Holiday week - no standup scheduled
+              Holiday break - no standup scheduled
             </p>
           </>
         )}

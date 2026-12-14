@@ -83,8 +83,8 @@ describe('calendarDate', () => {
 
 describe('getNextUsTeamHoliday', () => {
   it('returns today\'s US holiday with daysUntil 0 after UTC midnight while still ET', () => {
-    // Labor Day 2025 is Mon Sep 1. Sep 1 20:54 ET = Sep 2 00:54 UTC.
-    const lateLaborDayEvening = new Date('2025-09-02T00:54:00.000Z');
+    // Labor Day 2026 is Mon Sep 7. Sep 7 20:54 ET = Sep 8 00:54 UTC.
+    const lateLaborDayEvening = new Date('2026-09-08T00:54:00.000Z');
     const holiday = getNextUsTeamHoliday(lateLaborDayEvening);
 
     expect(holiday).not.toBeNull();
@@ -93,19 +93,19 @@ describe('getNextUsTeamHoliday', () => {
   });
 
   it('returns positive daysUntil for upcoming holidays in the afternoon ET', () => {
-    // Aug 3, 2025 15:00 ET = Aug 3 19:00 UTC — still same calendar day in UTC and ET
-    const afternoonEt = new Date('2025-08-03T19:00:00.000Z');
+    // Aug 3, 2026 15:00 ET = Aug 3 19:00 UTC — still same calendar day in UTC and ET
+    const afternoonEt = new Date('2026-08-03T19:00:00.000Z');
     const holiday = getNextUsTeamHoliday(afternoonEt);
 
     expect(holiday).not.toBeNull();
     expect(holiday?.daysUntil).toBeGreaterThan(0);
     expect(holiday?.name).toBe('Labor Day');
-    expect(holiday?.daysUntil).toBe(29); // Sep 1 - Aug 3
+    expect(holiday?.daysUntil).toBe(35); // Sep 7 - Aug 3
   });
 
   it('skips holidays that have already ended in Eastern time', () => {
-    // Day after Labor Day 2025, morning ET
-    const afterLaborDay = new Date('2025-09-02T14:00:00.000Z');
+    // Day after Labor Day 2026, morning ET
+    const afterLaborDay = new Date('2026-09-08T14:00:00.000Z');
     const holiday = getNextUsTeamHoliday(afterLaborDay);
 
     expect(holiday).not.toBeNull();
@@ -114,16 +114,16 @@ describe('getNextUsTeamHoliday', () => {
   });
 
   it('never returns a negative daysUntil after a holiday ends', () => {
-    const afterLaborDay = new Date('2025-09-02T14:00:00.000Z');
+    const afterLaborDay = new Date('2026-09-08T14:00:00.000Z');
     const holiday = getNextUsTeamHoliday(afterLaborDay);
 
     expect(holiday?.daysUntil).toBeGreaterThanOrEqual(0);
   });
 
   it('treats an ongoing multi-day break as today, not -1', () => {
-    // Thanksgiving Break 2025 is Nov 27–28. On Nov 28 morning ET the start is
+    // Thanksgiving Break 2026 is Nov 26–27. On Nov 27 morning ET the start is
     // yesterday, but the break is still active — countdown should be 0.
-    const dayAfterThanksgiving = new Date('2025-11-28T14:00:00.000Z');
+    const dayAfterThanksgiving = new Date('2026-11-27T14:00:00.000Z');
     const holiday = getNextUsTeamHoliday(dayAfterThanksgiving);
 
     expect(holiday).not.toBeNull();
@@ -134,15 +134,15 @@ describe('getNextUsTeamHoliday', () => {
 
 describe('getWorkDays (unchanged holiday exclusion)', () => {
   it('excludes weekends and known US team holidays', () => {
-    // Week of Juneteenth 2025 (Thu Jun 19)
-    const monday = new Date(2025, 5, 16);
-    const friday = new Date(2025, 5, 20);
+    // Week of Juneteenth 2026 (Fri Jun 19)
+    const monday = new Date(2026, 5, 15);
+    const friday = new Date(2026, 5, 19);
     const workDays = getWorkDays(monday, friday);
 
-    expect(workDays.map((d) => d.getDate())).toEqual([16, 17, 18, 20]);
+    expect(workDays.map((d) => d.getDate())).toEqual([15, 16, 17, 18]);
   });
 
   it('returns empty array when end is before start', () => {
-    expect(getWorkDays(new Date(2025, 5, 20), new Date(2025, 5, 16))).toEqual([]);
+    expect(getWorkDays(new Date(2026, 5, 19), new Date(2026, 5, 15))).toEqual([]);
   });
 });

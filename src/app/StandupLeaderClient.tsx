@@ -7,18 +7,24 @@ import { getCurrentWeekDates, getNextWeekDates } from '@/lib/dateUtils';
 import { CNNHeader, NewsTicker, LeaderCard, ParallaxCard, TeamNewsButton } from '@/components';
 
 export default function StandupLeaderClient() {
-  const [currentLeader, setCurrentLeader] = useState<string>('');
-  const [nextLeader, setNextLeader] = useState<string>('');
-  const [currentWeekDates, setCurrentWeekDates] = useState<string>('');
-  const [nextWeekDates, setNextWeekDates] = useState<string>('');
-  const [weekNumber, setWeekNumber] = useState<number>(1);
-  
+  // null until the effect runs: the page is prerendered, so the current week can only be
+  // computed in the browser. An empty leader means "holiday break", so it can't double as "not loaded yet".
+  const [week, setWeek] = useState<{
+    currentLeader: string;
+    nextLeader: string;
+    currentWeekDates: string;
+    nextWeekDates: string;
+    weekNumber: number;
+  } | null>(null);
+
   useEffect(() => {
-    setCurrentLeader(getCurrentStandupLeader());
-    setNextLeader(getNextStandupLeader());
-    setCurrentWeekDates(getCurrentWeekDates());
-    setNextWeekDates(getNextWeekDates());
-    setWeekNumber(getCurrentWeekNumber());
+    setWeek({
+      currentLeader: getCurrentStandupLeader(),
+      nextLeader: getNextStandupLeader(),
+      currentWeekDates: getCurrentWeekDates(),
+      nextWeekDates: getNextWeekDates(),
+      weekNumber: getCurrentWeekNumber(),
+    });
   }, []);
 
   return (
@@ -30,18 +36,20 @@ export default function StandupLeaderClient() {
         <div className="p-8">
           <div className="space-y-8">
             <LeaderCard
-              leaderName={currentLeader}
-              weekDates={currentWeekDates}
-              description={currentLeader ? "Leading this week's standup" : "Holiday week - no standup scheduled"}
+              loading={!week}
+              leaderName={week?.currentLeader ?? ''}
+              weekDates={week?.currentWeekDates ?? ''}
+              description={week?.currentLeader ? "Leading this week's standup" : "Holiday break - no standup scheduled"}
               statusType="live"
               statusText="LIVE"
               borderColor="#ee0000"
             />
             
             <LeaderCard
-              leaderName={nextLeader}
-              weekDates={nextWeekDates}
-              description={nextLeader ? "Preparing for next week's rotation" : "Holiday week - no standup scheduled"}
+              loading={!week}
+              leaderName={week?.nextLeader ?? ''}
+              weekDates={week?.nextWeekDates ?? ''}
+              description={week?.nextLeader ? "Preparing for next week's rotation" : "Holiday break - no standup scheduled"}
               statusType="up-next"
               statusText="UP NEXT"
               borderColor="black"
@@ -55,7 +63,7 @@ export default function StandupLeaderClient() {
                 Standup rotation • {TEAM_MEMBERS.length} members
               </div>
               <div>
-                Week {weekNumber} of 52
+                {week ? `Week ${week.weekNumber} of 52` : '\u00A0'}
               </div>
             </div>
           </div>

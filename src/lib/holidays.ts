@@ -19,24 +19,7 @@ const createHolidayDate = (year: number, month: number, day: number): Date => {
   return date;
 };
 
-// US team holidays for 2025 and 2026
-const usTeamHolidays2025: TeamHoliday[] = [
-  { date: createHolidayDate(2025, 0, 1), name: "New Year's Day" },
-  { date: createHolidayDate(2025, 0, 20), name: 'Martin Luther King Jr. Day' },
-  { date: createHolidayDate(2025, 1, 17), name: "Presidents' Day" },
-  { date: createHolidayDate(2025, 4, 26), name: 'Memorial Day' },
-  { date: createHolidayDate(2025, 5, 19), name: 'Juneteenth' },
-  { date: createHolidayDate(2025, 6, 4), name: 'Independence Day' },
-  { date: createHolidayDate(2025, 8, 1), name: 'Labor Day' },
-  { date: createHolidayDate(2025, 10, 27), name: 'Thanksgiving Day' },
-  { date: createHolidayDate(2025, 10, 28), name: 'Day After Thanksgiving' },
-  { date: createHolidayDate(2025, 11, 25), name: 'Christmas Day' },
-  { date: createHolidayDate(2025, 11, 26), name: 'Year-End Break' },
-  { date: createHolidayDate(2025, 11, 29), name: 'Year-End Break' },
-  { date: createHolidayDate(2025, 11, 30), name: 'Year-End Break' },
-  { date: createHolidayDate(2025, 11, 31), name: 'Year-End Break' },
-];
-
+// US team holidays (2026 and 2027). Remove past years as they roll off.
 const usTeamHolidays2026: TeamHoliday[] = [
   { date: createHolidayDate(2026, 0, 1), name: "New Year's Day" },
   { date: createHolidayDate(2026, 0, 2), name: "Day After New Year's" },
@@ -48,6 +31,7 @@ const usTeamHolidays2026: TeamHoliday[] = [
   { date: createHolidayDate(2026, 8, 7), name: 'Labor Day' },
   { date: createHolidayDate(2026, 10, 26), name: 'Thanksgiving Day' },
   { date: createHolidayDate(2026, 10, 27), name: 'Day After Thanksgiving' },
+  { date: createHolidayDate(2026, 11, 24), name: 'Christmas Eve' },
   { date: createHolidayDate(2026, 11, 25), name: 'Christmas Day' },
   { date: createHolidayDate(2026, 11, 28), name: 'Year-End Break' },
   { date: createHolidayDate(2026, 11, 29), name: 'Year-End Break' },
@@ -55,7 +39,25 @@ const usTeamHolidays2026: TeamHoliday[] = [
   { date: createHolidayDate(2026, 11, 31), name: 'Year-End Break' },
 ];
 
-const usTeamHolidays = [...usTeamHolidays2025, ...usTeamHolidays2026];
+const usTeamHolidays2027: TeamHoliday[] = [
+  { date: createHolidayDate(2027, 0, 1), name: "New Year's Day" },
+  { date: createHolidayDate(2027, 0, 18), name: 'Martin Luther King Jr. Day' },
+  { date: createHolidayDate(2027, 1, 15), name: "Presidents' Day" },
+  { date: createHolidayDate(2027, 4, 31), name: 'Memorial Day' },
+  { date: createHolidayDate(2027, 5, 18), name: 'Juneteenth' }, // observed
+  { date: createHolidayDate(2027, 6, 5), name: 'Independence Day' }, // observed
+  { date: createHolidayDate(2027, 8, 6), name: 'Labor Day' },
+  { date: createHolidayDate(2027, 10, 25), name: 'Thanksgiving Day' },
+  { date: createHolidayDate(2027, 10, 26), name: 'Day After Thanksgiving' },
+  { date: createHolidayDate(2027, 11, 24), name: 'Christmas Day' }, // observed
+  { date: createHolidayDate(2027, 11, 27), name: 'Year-End Break' },
+  { date: createHolidayDate(2027, 11, 28), name: 'Year-End Break' },
+  { date: createHolidayDate(2027, 11, 29), name: 'Year-End Break' },
+  { date: createHolidayDate(2027, 11, 30), name: 'Year-End Break' },
+  { date: createHolidayDate(2027, 11, 31), name: "New Year's Day" }, // 2028, observed
+];
+
+const usTeamHolidays = [...usTeamHolidays2026, ...usTeamHolidays2027];
 const allHolidays = usTeamHolidays.map((holiday) => holiday.date);
 
 function isHoliday(date: Date): boolean {
@@ -149,6 +151,14 @@ function continuesBreak(period: HolidayPeriod, holiday: TeamHoliday): boolean {
     return true;
   }
 
+  if (period.name === 'Christmas Eve' && holiday.name === 'Christmas Day') {
+    return true;
+  }
+
+  if (period.name === 'Year-End Break' && holiday.name === "New Year's Day") {
+    return true;
+  }
+
   return false;
 }
 
@@ -159,6 +169,10 @@ function mergeBreakName(currentName: string, nextName: string): string {
 
   if (currentName === "New Year's Day" && nextName === "Day After New Year's") {
     return "New Year's Break";
+  }
+
+  if (currentName === 'Christmas Eve' && nextName === 'Christmas Day') {
+    return 'Christmas Break';
   }
 
   return currentName;
